@@ -1,0 +1,352 @@
+import React, { useState } from "react";
+import { Music, Play, Mail, MapPin, CalendarDays, Youtube, Spotify, Instagram, Facebook, ArrowRight, Download, Ticket, Image as ImageIcon } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
+// -----------------------------
+// QUICK-EDIT CONTENT
+// Update the fields below with your real links, dates, and text.
+// -----------------------------
+const BAND = {
+  name: "Adarna May Exist",
+  tagline: "Post-rock / hardcore • UK • est. 2023",
+  shortBio:
+    "Adarna May Exist are a UK-based post‑rock hardcore band forged in 2023, channeling the emotion of 2000s emo with expansive, cinematic crescendos. Self‑taught, DIY spirit, heavy dynamics, melodic grit.",
+  city: "London, UK",
+  email: "adarnamexist.band@gmail.com",
+  socials: {
+    instagram: "https://instagram.com/adarnamexist",
+    facebook: "https://facebook.com/adarnamexist",
+    youtube: "https://youtube.com/@adarnamexist",
+    spotify: "https://open.spotify.com/artist/",
+  },
+  // Optional: link to a press kit PDF you upload later to your host
+  epkUrl: "#", // replace with your uploaded EPK link
+  heroImage:
+    "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=1600&auto=format&fit=crop", // replace with your own
+  logoText: "AME",
+};
+
+const RELEASES = [
+  {
+    title: "I Woke Up and Chose Violence",
+    type: "Single",
+    date: "2025-10-01",
+    cover:
+      "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=1200&auto=format&fit=crop",
+    links: {
+      spotify: "https://open.spotify.com/track/",
+      youtube: "https://www.youtube.com/watch?v=",
+    },
+  },
+  {
+    title: "Exist / Persist (Live)",
+    type: "Live Session",
+    date: "2025-07-12",
+    cover:
+      "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?q=80&w=1200&auto=format&fit=crop",
+    links: {
+      spotify: "",
+      youtube: "",
+    },
+  },
+];
+
+const SHOWS = [
+  {
+    date: "2025-11-14",
+    venue: "The Windmill Brixton",
+    city: "London, UK",
+    tickets: "#",
+  },
+  {
+    date: "2026-01-30",
+    venue: "Exchange",
+    city: "Bristol, UK",
+    tickets: "#",
+  },
+];
+
+const GALLERY = [
+  "https://images.unsplash.com/photo-1506157786151-b8491531f063?q=80&w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?q=80&w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1518972559570-7cc1309f3229?q=80&w=1200&auto=format&fit=crop",
+];
+
+// -----------------------------
+// UI HELPERS
+// -----------------------------
+function Section({ id, title, subtitle, children }) {
+  return (
+    <section id={id} className="py-16 md:py-24">
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="mb-10 flex items-end justify-between gap-4">
+          <div>
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">{title}</h2>
+            {subtitle && (
+              <p className="text-muted-foreground mt-2 max-w-2xl">{subtitle}</p>
+            )}
+          </div>
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-muted-foreground/30 to-transparent" />
+        </div>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function ReleaseCard({ release }) {
+  return (
+    <Card className="overflow-hidden hover:shadow-lg transition-shadow rounded-2xl">
+      <div className="aspect-[16/9] w-full bg-muted">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={release.cover} alt={release.title} className="w-full h-full object-cover" />
+      </div>
+      <CardContent className="p-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm text-muted-foreground">{release.type} • {new Date(release.date).toLocaleDateString()}</p>
+            <h3 className="text-xl font-semibold">{release.title}</h3>
+          </div>
+          <div className="flex items-center gap-2">
+            {release.links.spotify && (
+              <a href={release.links.spotify} target="_blank" rel="noreferrer">
+                <Button size="icon" variant="secondary" className="rounded-full"><Spotify className="h-4 w-4" /></Button>
+              </a>
+            )}
+            {release.links.youtube && (
+              <a href={release.links.youtube} target="_blank" rel="noreferrer">
+                <Button size="icon" variant="secondary" className="rounded-full"><Youtube className="h-4 w-4" /></Button>
+              </a>
+            )}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ShowCard({ show }) {
+  return (
+    <Card className="rounded-2xl hover:shadow-md transition-shadow">
+      <CardContent className="p-5 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="text-center">
+            <p className="text-2xl font-bold leading-none">{new Date(show.date).toLocaleDateString(undefined, { day: '2-digit' })}</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider">{new Date(show.date).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</p>
+          </div>
+          <div>
+            <p className="font-semibold text-lg">{show.venue}</p>
+            <p className="text-sm text-muted-foreground flex items-center gap-1"><MapPin className="h-4 w-4" /> {show.city}</p>
+          </div>
+        </div>
+        <a href={show.tickets || `mailto:${BAND.email}?subject=Tickets%20${encodeURIComponent(show.venue)}` }>
+          <Button className="rounded-full"><Ticket className="h-4 w-4 mr-2" /> Tickets</Button>
+        </a>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SocialLinks() {
+  const icons = {
+    instagram: <Instagram className="h-5 w-5" />,
+    facebook: <Facebook className="h-5 w-5" />,
+    youtube: <Youtube className="h-5 w-5" />,
+    spotify: <Spotify className="h-5 w-5" />,
+  };
+  return (
+    <div className="flex items-center gap-3">
+      {Object.entries(BAND.socials).map(([key, url]) => (
+        url ? (
+          <a key={key} href={url} target="_blank" rel="noreferrer">
+            <Button size="icon" variant="secondary" className="rounded-full" aria-label={key}>
+              {icons[key] || <Play className="h-5 w-5" />}
+            </Button>
+          </a>
+        ) : null
+      ))}
+    </div>
+  );
+}
+
+// -----------------------------
+// PAGE
+// -----------------------------
+export default function BandPortfolio() {
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [sent, setSent] = useState(false);
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    // Simple mailto fallback; swap for a real form endpoint if you add one later
+    const mailto = `mailto:${BAND.email}?subject=Booking/Press:%20${encodeURIComponent(form.name)}&body=${encodeURIComponent(`${form.message}\n\nFrom: ${form.name} (${form.email})`)}`;
+    window.location.href = mailto;
+    setSent(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 text-foreground">
+      {/* NAVBAR */}
+      <header className="sticky top-0 z-30 backdrop-blur supports-[backdrop-filter]:bg-background/70 bg-background/60 border-b">
+        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+          <a href="#home" className="font-black text-xl tracking-tight flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-foreground text-background font-bold">{BAND.logoText}</span>
+            {BAND.name}
+          </a>
+          <nav className="hidden md:flex items-center gap-6 text-sm">
+            <a href="#music" className="hover:underline underline-offset-4">Music</a>
+            <a href="#shows" className="hover:underline underline-offset-4">Shows</a>
+            <a href="#gallery" className="hover:underline underline-offset-4">Gallery</a>
+            <a href="#about" className="hover:underline underline-offset-4">About</a>
+            <a href="#contact" className="hover:underline underline-offset-4">Contact</a>
+          </nav>
+          <div className="hidden md:block"><SocialLinks /></div>
+        </div>
+      </header>
+
+      {/* HERO */}
+      <section id="home" className="relative">
+        <div className="absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={BAND.heroImage} alt="Band hero" className="w-full h-[60vh] md:h-[70vh] object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
+        </div>
+        <div className="relative max-w-6xl mx-auto px-4 h-[60vh] md:h-[70vh] flex items-end pb-10">
+          <div className="bg-background/60 backdrop-blur rounded-2xl p-5 md:p-8 shadow-lg">
+            <p className="text-sm md:text-base text-muted-foreground flex items-center gap-2"><MapPin className="h-4 w-4" /> {BAND.city}</p>
+            <h1 className="text-4xl md:text-6xl font-black tracking-tight mt-1">{BAND.name}</h1>
+            <p className="text-base md:text-lg text-muted-foreground mt-2">{BAND.tagline}</p>
+            <div className="mt-4 flex items-center gap-3">
+              <a href="#music"><Button className="rounded-full"><Music className="h-4 w-4 mr-2" /> Listen</Button></a>
+              <a href="#shows"><Button variant="secondary" className="rounded-full"><CalendarDays className="h-4 w-4 mr-2" /> Upcoming</Button></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* MUSIC */}
+      <Section id="music" title="Music" subtitle="Latest releases, live sessions, and demos.">
+        <div className="grid md:grid-cols-3 gap-6">
+          {RELEASES.map((r) => (
+            <ReleaseCard key={r.title} release={r} />
+          ))}
+        </div>
+
+        {/* Embedded player row (YouTube/Spotify) */}
+        <div className="mt-10 grid md:grid-cols-2 gap-6">
+          <div className="rounded-2xl overflow-hidden aspect-video bg-muted flex items-center justify-center">
+            {/* Replace with your YouTube video ID */}
+            <iframe
+              className="w-full h-full"
+              src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+              title="YouTube player"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          </div>
+          <div className="rounded-2xl overflow-hidden bg-muted p-4 flex items-center justify-center">
+            {/* Replace with your Spotify embed */}
+            <iframe
+              className="w-full min-h-[352px]"
+              src="https://open.spotify.com/embed/playlist/37i9dQZF1DX4dyzvuaRJ0n"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </Section>
+
+      {/* SHOWS */}
+      <Section id="shows" title="Shows" subtitle="Catch us live.">
+        <div className="grid gap-4">
+          {SHOWS.length ? (
+            SHOWS.map((s, i) => <ShowCard key={i} show={s} />)
+          ) : (
+            <Card className="rounded-2xl"><CardContent className="p-6 flex items-center gap-3"><CalendarDays className="h-5 w-5" /><p>No shows announced. Follow our socials for updates.</p></CardContent></Card>
+          )}
+        </div>
+      </Section>
+
+      {/* GALLERY */}
+      <Section id="gallery" title="Gallery" subtitle="Moments from rehearsals and shows.">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {GALLERY.map((src, i) => (
+            <div key={i} className="rounded-2xl overflow-hidden bg-muted aspect-square">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={`Gallery ${i + 1}`} className="w-full h-full object-cover" />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* ABOUT */}
+      <Section id="about" title="About" subtitle="Who we are and what we sound like.">
+        <div className="grid md:grid-cols-3 gap-8 items-start">
+          <div className="md:col-span-2">
+            <p className="leading-relaxed text-balance">
+              {BAND.shortBio} Influences span the raw urgency of early 2000s emo/post‑hardcore and the vast textures of modern post‑rock. Expect towering crescendos, tight rhythmic turns, and melodies that haunt after the feedback fades.
+            </p>
+            <ul className="mt-6 grid md:grid-cols-2 gap-3 text-sm">
+              <li className="p-3 rounded-xl bg-muted/50">FFO: Deafheaven, Caspian, La Dispute, My Chemical Romance (deep cuts)</li>
+              <li className="p-3 rounded-xl bg-muted/50">DIY friendly • Open to supports, college gigs, and charity shows</li>
+              <li className="p-3 rounded-xl bg-muted/50">Available for recording collaborations and live sessions</li>
+              <li className="p-3 rounded-xl bg-muted/50">Based in {BAND.city}</li>
+            </ul>
+          </div>
+          <Card className="rounded-2xl">
+            <CardContent className="p-6">
+              <h3 className="font-semibold mb-2">Press & Promoters</h3>
+              <p className="text-sm text-muted-foreground mb-4">For bookings, press, or collabs, reach out via email or grab our one‑sheet EPK.</p>
+              <div className="flex items-center gap-3">
+                <a href={`mailto:${BAND.email}`}><Button className="rounded-full"><Mail className="h-4 w-4 mr-2" /> Email</Button></a>
+                <a href={BAND.epkUrl}><Button variant="secondary" className="rounded-full"><Download className="h-4 w-4 mr-2" /> EPK (PDF)</Button></a>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </Section>
+
+      {/* CONTACT */}
+      <Section id="contact" title="Contact" subtitle="Bookings, press, collabs—say hello.">
+        <div className="grid md:grid-cols-2 gap-8">
+          <form onSubmit={onSubmit} className="space-y-4 bg-background/60 p-6 rounded-2xl border">
+            <Input required placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Input required type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            <Textarea required placeholder="Message" rows={6} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+            <div className="flex items-center gap-3">
+              <Button type="submit" className="rounded-full"><Mail className="h-4 w-4 mr-2" /> Send</Button>
+              {sent && <span className="text-sm text-muted-foreground">Opening your mail app…</span>}
+            </div>
+          </form>
+          <Card className="rounded-2xl">
+            <CardContent className="p-6 space-y-4">
+              <h3 className="font-semibold">Stay in the loop</h3>
+              <p className="text-sm text-muted-foreground">Follow us and be the first to hear new tracks and show announcements.</p>
+              <SocialLinks />
+              <div className="pt-2 text-sm text-muted-foreground">
+                <p><strong>Booking:</strong> {BAND.email}</p>
+                <p><strong>HQ:</strong> {BAND.city}</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </Section>
+
+      {/* FOOTER */}
+      <footer className="py-10 border-t">
+        <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} {BAND.name}. All rights reserved.</p>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <ImageIcon className="h-4 w-4" />
+            <span>Site by AME • Built with React + Tailwind</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
